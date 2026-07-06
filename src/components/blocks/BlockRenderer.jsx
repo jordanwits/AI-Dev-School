@@ -1,8 +1,8 @@
 /*
   Maps a lesson block to its component by `type`. Unknown types render a quiet
   notice rather than crashing (defensive — content is authored separately).
-  lessonId / blockIndex are threaded to blocks that persist state (quiz,
-  mission) so their storage keys are stable and content-versioned.
+  courseId / lessonId / blockIndex are threaded to blocks that persist state
+  (quiz, mission) so their storage keys are course-scoped and content-versioned.
 */
 import TextBlock from "./TextBlock.jsx";
 import Callout from "./Callout.jsx";
@@ -30,7 +30,7 @@ const REGISTRY = {
   mission: Mission,
 };
 
-export default function BlockRenderer({ block, lessonId, blockIndex }) {
+export default function BlockRenderer({ block, courseId, lessonId, blockIndex }) {
   const Component = REGISTRY[block.type];
   if (!Component) {
     return (
@@ -39,5 +39,5 @@ export default function BlockRenderer({ block, lessonId, blockIndex }) {
       </div>
     );
   }
-  return <Component block={block} lessonId={lessonId} blockIndex={blockIndex} />;
+  return <Component block={block} courseId={courseId} lessonId={lessonId} blockIndex={blockIndex} />;
 }

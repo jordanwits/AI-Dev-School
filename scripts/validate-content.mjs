@@ -1,8 +1,10 @@
 // Content validator — mechanically enforces docs/CONTENT-SCHEMA.md.
+// Course-aware: content lives under src/content/courses/<course>/.
 // Usage:
-//   node scripts/validate-content.mjs 1-5        validate one lesson by id
-//   node scripts/validate-content.mjs --all      validate every lesson file that exists
-//   node scripts/validate-content.mjs --all --strict   missing lesson files are errors too
+//   node scripts/validate-content.mjs 1-5          one web lesson (bare id → web)
+//   node scripts/validate-content.mjs gamedev:1-7  one lesson, course-prefixed
+//   node scripts/validate-content.mjs --all        every course's lessons + glossary
+//   node scripts/validate-content.mjs --all --strict   missing files are errors too
 // Exit code 0 = no errors (warnings allowed), 1 = errors found.
 
 import { existsSync } from "node:fs";
@@ -11,8 +13,9 @@ import { pathToFileURL, fileURLToPath } from "node:url";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const CONTENT_DIR = resolve(ROOT, "src", "content");
+const DEFAULT_COURSE = "web"; // bare lesson ids resolve here (back-compat)
 
-const LANGS = ["js", "jsx", "html", "css", "json", "sql", "bash", "diff", "text"];
+const LANGS = ["js", "jsx", "html", "css", "json", "sql", "bash", "diff", "text", "csharp", "yaml"];
 const CALLOUT_VARIANTS = ["tip", "warning", "why", "term"];
 
 let totalErrors = 0;
@@ -226,8 +229,8 @@ function countProseWords(lesson) {
 }
 
 async function validateLesson(entry, { strict }) {
-  const r = new Report(`${entry.id} — ${entry.title}`);
-  const rel = `modules/module-${entry.moduleId}/lesson-${entry.id}.js`;
+  const r = new Report(`${entry.courseId}:${entry.id} — ${entry.title}`);
+  const rel = `courses/${entry.courseId}/modules/module-${entry.moduleId}/lesson-${entry.id}.js`;
   const abs = resolve(CONTENT_DIR, rel);
 
   if (!existsSync(abs)) {
@@ -281,10 +284,15 @@ async function validateLesson(entry, { strict }) {
   r.print();
 }
 
-async function validateGlossary() {
-  const abs = resolve(CONTENT_DIR, "glossary.js");
-  const r = new Report("glossary");
-  if (!existsSync(abs)) { r.note("not written yet"); r.print(); return; }
+async function validateGlossary(courseId, { strict }) {
+  const abs = resolve(CONTENT_DIR, "courses", courseId, "glossary.js");
+  const r = new Report(`${courseId}:glossary`);
+  if (!existsSync(abs)) {
+    if (strict) r.err(`glossary missing: src/content/courses/${courseId}/glossary.js`);
+    else r.note("not written yet");
+    r.print();
+    return;
+  }
   try {
     const mod = await import(pathToFileURL(abs).href);
     const items = mod.default;
@@ -305,28 +313,68 @@ async function validateGlossary() {
   r.print();
 }
 
+// Load the course registry, then each course's curriculum, and flatten every
+// lesson with its courseId. A course whose curriculum.js is absent is skipped
+// (it simply contributes no lessons).
+async function loadCourseLessons() {
+  const libUrl = pathToFileURL(resolve(CONTENT_DIR, "library.js")).href;
+  const library = (await import(libUrl)).default;
+  const flat = [];
+  const courseIds = [];
+  for (const course of library) {
+    courseIds.push(course.id);
+    const curPath = resolve(CONTENT_DIR, "courses", course.id, "curriculum.js");
+    if (!existsSync(curPath)) continue;
+    const curriculum = (await import(pathToFileURL(curPath).href)).default;
+    for (const m of curriculum.modules || []) {
+      for (const l of m.lessons || []) {
+        flat.push({ ...l, courseId: course.id, moduleId: m.id });
+      }
+    }
+  }
+  return { flat, courseIds };
+}
+
+// Parse a target token into { courseId, id }. "gamedev:1-7" → explicit course;
+// a bare "1-5" defaults to the web course for back-compat.
+function parseTarget(token) {
+  const i = token.indexOf(":");
+  if (i === -1) return { courseId: DEFAULT_COURSE, id: token };
+  return { courseId: token.slice(0, i), id: token.slice(i + 1) };
+}
+
 const args = process.argv.slice(2);
 const strict = args.includes("--strict");
 const targets = args.filter((a) => !a.startsWith("--"));
 
-const { allLessons } = await import(pathToFileURL(resolve(CONTENT_DIR, "curriculum.js")).href);
-const lessons = allLessons();
+const { flat: lessons, courseIds } = await loadCourseLessons();
 
 if (targets.length === 0 && !args.includes("--all")) {
-  console.log("Usage: node scripts/validate-content.mjs <lesson-id> [...] | --all [--strict]");
+  console.log("Usage: node scripts/validate-content.mjs <[course:]lesson-id> [...] | --all [--strict]");
   process.exit(2);
 }
 
-const toCheck = args.includes("--all")
-  ? lessons
-  : targets.map((t) => {
-      const found = lessons.find((l) => l.id === t);
-      if (!found) { console.log(`[FAIL] unknown lesson id '${t}' (not in curriculum.js)`); totalErrors++; }
+let toCheck;
+if (args.includes("--all")) {
+  toCheck = lessons;
+} else {
+  toCheck = targets
+    .map((t) => {
+      const { courseId, id } = parseTarget(t);
+      const found = lessons.find((l) => l.courseId === courseId && l.id === id);
+      if (!found) {
+        console.log(`[FAIL] unknown lesson '${courseId}:${id}' (not in that course's curriculum.js)`);
+        totalErrors++;
+      }
       return found;
-    }).filter(Boolean);
+    })
+    .filter(Boolean);
+}
 
 for (const entry of toCheck) await validateLesson(entry, { strict });
-if (args.includes("--all")) await validateGlossary();
+if (args.includes("--all")) {
+  for (const courseId of courseIds) await validateGlossary(courseId, { strict });
+}
 
 console.log(`\n${toCheck.length} lesson(s) checked — ${totalErrors} error(s), ${totalWarnings} warning(s)`);
 process.exit(totalErrors > 0 ? 1 : 0);

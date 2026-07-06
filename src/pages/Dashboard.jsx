@@ -1,13 +1,14 @@
 /*
-  The logbook cover. Hero (tagline + promise + continue/start), a stat strip
-  (odometer / quizzes / modules), the 9-card module grid with numerals + stamp
-  dots + progress bars, and a footer with export/import + reset.
+  A course's logbook cover. Hero (tagline + promise + continue/start), a stat
+  strip (odometer / quizzes / modules), the module grid with numerals + stamp
+  dots + progress bars, and a footer with export/import + reset. Scoped to the
+  active course from the shell (useCourse).
 */
 import { useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
-import curriculum from "../content/curriculum.js";
+import { getCourse } from "../lib/courses.js";
 import { useProgress } from "../lib/progress.jsx";
-import { useCrumbs } from "../components/Layout.jsx";
+import { useCourse, useCrumbs } from "../components/Layout.jsx";
 import {
   loggedCount,
   modulesCompleted,
@@ -19,11 +20,14 @@ import {
 import Odometer from "../components/Odometer.jsx";
 import { IconArrowRight, IconCheck } from "../components/Icons.jsx";
 
-function ModuleCard({ module, stamps }) {
-  const { done, total, frac } = moduleProgress(module, stamps);
+function ModuleCard({ courseId, module, stamps }) {
+  const { done, total, frac } = moduleProgress(courseId, module, stamps);
   const wide = module.id === "0"; // Module 0 spans two columns where it fits
   return (
-    <Link to={`/module/${module.id}`} className={`module-card ${wide ? "module-card-wide" : ""}`}>
+    <Link
+      to={`/course/${courseId}/module/${module.id}`}
+      className={`module-card ${wide ? "module-card-wide" : ""}`}
+    >
       <span className="module-numeral" aria-hidden="true">
         {module.id}
       </span>
@@ -35,8 +39,11 @@ function ModuleCard({ module, stamps }) {
         </p>
         <div className="stamp-row" aria-hidden="true">
           {module.lessons.map((l) => (
-            <span key={l.id} className={`stamp-pip ${stamps?.[l.id] ? "is-stamped" : ""}`}>
-              {stamps?.[l.id] && <IconCheck size={9} strokeWidth={2.6} />}
+            <span
+              key={l.id}
+              className={`stamp-pip ${stamps?.[`${courseId}:${l.id}`] ? "is-stamped" : ""}`}
+            >
+              {stamps?.[`${courseId}:${l.id}`] && <IconCheck size={9} strokeWidth={2.6} />}
             </span>
           ))}
         </div>
@@ -52,16 +59,20 @@ function ModuleCard({ module, stamps }) {
 }
 
 export default function Dashboard() {
+  const { courseId } = useCourse();
+  const course = getCourse(courseId);
   const { stamps, quizBest, lastLesson, exportJson, importJson, resetAll } = useProgress();
   const setCrumbs = useCrumbs();
   const fileRef = useRef(null);
 
   useEffect(() => setCrumbs([]), [setCrumbs]);
 
-  const logged = loggedCount(stamps);
-  const total = totalLessons();
-  const next = nextLesson(stamps, lastLesson);
-  const [line1, line2] = curriculum.tagline.split(": ");
+  const logged = loggedCount(courseId, stamps);
+  const total = totalLessons(courseId);
+  const lastInCourse = lastLesson?.courseId === courseId ? lastLesson.lessonId : null;
+  const next = nextLesson(courseId, stamps, lastInCourse);
+  const moduleCount = course?.modules.length || 0;
+  const [line1, line2] = (course?.tagline || "").split(": ");
 
   async function onImportFile(e) {
     const file = e.target.files?.[0];
@@ -80,8 +91,14 @@ export default function Dashboard() {
       <section className="hero reveal">
         <span className="eyebrow">Driver's manual &amp; logbook</span>
         <h1 className="hero-title">
-          <span>{line1}:</span>
-          <span className="hero-title-2">{line2}</span>
+          {line2 ? (
+            <>
+              <span>{line1}:</span>
+              <span className="hero-title-2">{line2}</span>
+            </>
+          ) : (
+            <span className="hero-title-2">{course?.title}</span>
+          )}
         </h1>
         <p className="hero-promise">
           Most people ride shotgun while an AI writes their code. This school moves you into
@@ -90,8 +107,8 @@ export default function Dashboard() {
         </p>
         <div className="hero-actions">
           {next ? (
-            <Link to={`/lesson/${next.id}`} className="btn btn-primary">
-              {logged === 0 ? "Start lesson 0-1" : `Continue: ${next.id} ${next.title}`}
+            <Link to={`/course/${courseId}/lesson/${next.id}`} className="btn btn-primary">
+              {logged === 0 ? `Start lesson ${next.id}` : `Continue: ${next.id} ${next.title}`}
               <IconArrowRight size={16} />
             </Link>
           ) : (
@@ -111,18 +128,18 @@ export default function Dashboard() {
           <span className="stat-label label">Lessons logged</span>
         </div>
         <div className="stat">
-          <span className="stat-num">{quizzesTaken(quizBest)}</span>
+          <span className="stat-num">{quizzesTaken(courseId, quizBest)}</span>
           <span className="stat-label label">Checkpoints taken</span>
         </div>
         <div className="stat">
-          <span className="stat-num">{modulesCompleted(stamps)}</span>
+          <span className="stat-num">{modulesCompleted(courseId, stamps)}</span>
           <span className="stat-label label">Modules completed</span>
         </div>
       </section>
 
       <section className="module-grid" aria-label="Modules">
-        {curriculum.modules.map((m) => (
-          <ModuleCard key={m.id} module={m} stamps={stamps} />
+        {(course?.modules || []).map((m) => (
+          <ModuleCard key={m.id} courseId={courseId} module={m} stamps={stamps} />
         ))}
       </section>
 
@@ -138,7 +155,7 @@ export default function Dashboard() {
             type="button"
             className="btn btn-quiet"
             onClick={() => {
-              if (confirm("Reset all progress? This clears every stamp and score.")) resetAll();
+              if (confirm("Reset all progress? This clears every stamp and score across all courses.")) resetAll();
             }}
           >
             Reset
@@ -152,8 +169,8 @@ export default function Dashboard() {
           />
         </div>
         <p className="footer-print">
-          Progress is stored in this browser only ({total} lessons in nine modules). Export to
-          carry it between machines.
+          Progress is stored in this browser only ({total} lessons across {moduleCount} modules in
+          this course). Export to carry it between machines.
         </p>
       </footer>
     </div>

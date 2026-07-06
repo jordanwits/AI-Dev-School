@@ -38,6 +38,15 @@ export default function About() {
         to ask the right questions when it's wrong.
       </p>
 
+      <p>
+        The school is a <strong>library of two courses</strong>, each its own shelf.{" "}
+        <strong>Web &amp; AI Foundations</strong> teaches you to read the code your AI writes for
+        the web — JavaScript, the browser, APIs, a real React project.{" "}
+        <strong>Unity Game Development</strong> carries the same reading discipline into C#,
+        scenes, and the netcode behind an AI-built game. Pick a shelf from the library home;
+        your progress is tracked per course.
+      </p>
+
       <h2>How lessons work</h2>
       <p>
         Every lesson mixes explanation with practice. Prose lives on warm paper; every piece of
@@ -58,19 +67,20 @@ export default function About() {
       <h2>Stamps and progress</h2>
       <p>
         When you finish a lesson, you <strong>stamp</strong> it — a rubber-stamp “LOGGED” mark
-        hits the page and the lesson fills in across your logbook. Your odometer counts stamped
-        lessons; the dashboard shows which modules are complete. Quiz best-scores are kept too.
+        hits the page and the lesson fills in across your logbook. Each course keeps its own
+        odometer and module completion; the library home shows a combined count across both.
+        Quiz best-scores are kept too.
       </p>
       <p>
         Everything is stored in this browser only — nothing is uploaded, and the whole school
-        runs offline. On the dashboard you can <strong>export</strong> your progress to a JSON
-        file, <strong>import</strong> it on another machine, or <strong>reset</strong> to start
-        fresh.
+        runs offline. From the library home or any course dashboard you can{" "}
+        <strong>export</strong> your progress to a JSON file, <strong>import</strong> it on
+        another machine, or <strong>reset</strong> to start fresh.
       </p>
 
       <p className="about-cta">
         <Link to="/" className="btn btn-primary">
-          Open the logbook
+          Open the library
         </Link>
       </p>
     </div>

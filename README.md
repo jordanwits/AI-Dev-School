@@ -51,10 +51,19 @@ Stored in your browser's localStorage; export/import it as JSON from the dashboa
 | `npm run build` | Production build to `dist/` (deployable to any static host) |
 | `npm run validate` | Check all lesson content against the schema |
 
+## A library of courses
+
+The portal is a library: multiple courses share one platform, each with its own
+curriculum, glossary, and progress. **Web & AI Foundations** (the course described above)
+is complete; **Unity Game Development** — reading the C#, scenes, and netcode behind an
+AI-built game — is being written lesson by lesson. The home page is the shelf; pick a
+course to drop into its logbook.
+
 ## For the curious (you, after module 4)
 
-This app is itself a plain React + Vite project you can read: lessons are data files in
-`src/content/modules/`, each rendered by the block components in `src/components/blocks/`.
-Lesson 4-5 gives you the guided tour. The authoring contracts live in `docs/`
-(curriculum map, content schema, style guide, design spec) — the whole school was built
-against them.
+This app is itself a plain React + Vite project you can read: each course's lessons are
+data files under `src/content/courses/<course>/modules/`, rendered by the block components
+in `src/components/blocks/`; `src/content/library.js` is the course registry and
+`src/lib/courses.js` the shared curriculum helpers. The web course's lesson 4-5 gives you
+the guided tour. The authoring contracts live in `docs/` (curriculum map, content schema,
+style guide, design spec) — the whole school was built against them.

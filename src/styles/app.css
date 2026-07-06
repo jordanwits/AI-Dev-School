@@ -135,19 +135,38 @@
   border-right: 1px solid var(--rule);
   padding: 1.5rem 0 3rem;
 }
-.wordmark {
+/* Sidebar header: the course title (wordmark) + a quiet link back to the
+   library shelf. */
+.sidebar-head {
   display: flex;
   flex-direction: column;
-  gap: 0.05em;
-  padding: 0.5rem 1.5rem 1.5rem;
-  font-family: var(--font-ui);
-  font-weight: 800;
-  font-size: 1.35rem;
-  letter-spacing: 0.14em;
-  line-height: 0.98;
+  gap: 0.4rem;
+  padding: 0.5rem 1.5rem 1.3rem;
+  margin-bottom: 0.3rem;
+  border-bottom: 1px solid var(--rule);
+}
+.wordmark {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.3rem;
+  line-height: 1.05;
+  letter-spacing: -0.01em;
   color: var(--ink);
 }
 .wordmark:hover {
+  color: var(--accent-deep);
+  text-decoration: none;
+}
+.library-link {
+  font-family: var(--font-ui);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  width: fit-content;
+}
+.library-link:hover {
   color: var(--accent-deep);
   text-decoration: none;
 }
@@ -1949,5 +1968,172 @@
   .predict-card,
   .block-spotbug {
     padding: 1.1rem;
+  }
+}
+
+/* ---------- Library home (the shelf, above the course shell) ---------- */
+.library-shell {
+  min-height: 100vh;
+}
+.library-home {
+  max-width: var(--col-breakout);
+  margin: 0 auto;
+  padding: 3rem 2rem 5rem;
+}
+.library-hero {
+  padding-top: 0.5rem;
+}
+
+/* Combined odometer strip: the grand total + a per-course breakdown. Built on
+   the stat-strip's hairline-grid treatment. */
+.combined-odometer {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 1px;
+  background: var(--rule);
+  border: 1px solid var(--rule);
+  border-radius: var(--r-card);
+  overflow: hidden;
+  margin-bottom: 3rem;
+}
+.combined-total {
+  background: var(--paper-raised);
+  padding: 1.4rem 1.6rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+.combined-num {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.35rem;
+  font-family: var(--font-display);
+  font-weight: 650;
+  font-size: 2.6rem;
+  line-height: 1;
+  color: var(--ink);
+}
+.combined-num .odometer {
+  font-size: 2.6rem;
+  color: var(--accent-deep);
+}
+.combined-sep,
+.combined-grand {
+  color: var(--ink-soft);
+}
+.combined-breakdown {
+  background: var(--paper-raised);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2rem;
+  align-items: center;
+  padding: 1.4rem 1.6rem;
+}
+.combined-mini {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+.combined-mini-count {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.5rem;
+  line-height: 1;
+  color: var(--ink);
+}
+
+/* Course cards: the module-card treatment, sized up for two big shelf items. */
+.course-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1.4rem;
+}
+.course-card {
+  position: relative;
+  overflow: hidden;
+  background: var(--paper-raised);
+  border: 1px solid var(--rule);
+  border-radius: var(--r-card);
+  padding: 2rem 2rem 1.8rem;
+  box-shadow: var(--shadow-paper);
+  transition: transform var(--dur-fast) var(--ease-out),
+    box-shadow var(--dur-fast) var(--ease-out);
+}
+.course-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-raise);
+}
+.course-card:hover .course-numeral {
+  opacity: 0.3;
+}
+.course-numeral {
+  position: absolute;
+  top: -1.2rem;
+  right: 0.8rem;
+  font-family: var(--font-display);
+  font-weight: 650;
+  font-size: 128px;
+  line-height: 1;
+  color: var(--accent);
+  opacity: 0.18;
+  transition: opacity var(--dur-fast) var(--ease-out);
+  pointer-events: none;
+}
+/* gamedev card tints its numeral --ok-green at the same opacity for wayfinding;
+   everything else stays the single accent. */
+.course-card-alt .course-numeral {
+  color: var(--ok);
+}
+.course-card-body {
+  position: relative;
+}
+.course-card-title {
+  font-size: 1.7rem;
+  line-height: 1.1;
+  margin-bottom: 0.4rem;
+  max-width: 18ch;
+}
+.course-card-tagline {
+  font-family: var(--font-ui);
+  font-size: 0.95rem;
+  color: var(--ink-soft);
+  margin-bottom: 0.8rem;
+  max-width: 40ch;
+}
+.course-card-meta {
+  font-family: var(--font-ui);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  margin-bottom: 1.1rem;
+}
+.course-progress {
+  margin-bottom: 0.4rem;
+}
+.course-progress-label {
+  color: var(--ink-faint);
+  display: block;
+  margin-bottom: 1.2rem;
+}
+.course-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+}
+
+@media (max-width: 680px) {
+  .library-home {
+    padding: 2rem 1.1rem 4rem;
+  }
+  .course-grid {
+    grid-template-columns: 1fr;
+  }
+  .combined-odometer {
+    grid-template-columns: 1fr;
+  }
+  .course-numeral {
+    font-size: 96px;
   }
 }

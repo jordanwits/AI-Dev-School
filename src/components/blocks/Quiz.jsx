@@ -131,9 +131,9 @@ function Question({ q, index, onResolve }) {
   );
 }
 
-export default function Quiz({ block, lessonId, blockIndex }) {
+export default function Quiz({ block, courseId, lessonId, blockIndex }) {
   const { quizBest, recordQuiz } = useProgress();
-  const key = `${lessonId}:${blockIndex}`;
+  const key = `${courseId}:${lessonId}:${blockIndex}`;
   const best = quizBest[key];
 
   const total = block.questions.length;

@@ -14,6 +14,8 @@ import "prismjs/components/prism-json";
 import "prismjs/components/prism-sql";
 import "prismjs/components/prism-bash";
 import "prismjs/components/prism-diff";
+import "prismjs/components/prism-csharp"; // gamedev course (C# scripts)
+import "prismjs/components/prism-yaml"; // gamedev course (Unity assets, CI)
 
 // Content langs map to Prism grammar names. Unknown langs render as plain text.
 const LANG_ALIAS = {
@@ -25,6 +27,8 @@ const LANG_ALIAS = {
   sql: "sql",
   bash: "bash",
   diff: "diff",
+  csharp: "csharp",
+  yaml: "yaml",
   text: null,
 };
 

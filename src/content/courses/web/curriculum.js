@@ -1,9 +1,11 @@
-// The master curriculum map. Single source of truth for module/lesson structure.
-// Lesson content lives in ./modules/module-<m>/lesson-<id>.js — one file per lesson.
-// This file is plain data: the app, the validator, and the docs all read it.
+// Master curriculum map for the Web & AI Foundations library (course "web").
+// Single source of truth for this course's module/lesson structure. Lesson
+// content lives in ./modules/module-<m>/lesson-<id>.js — one file per lesson.
+// Plain data only; the shared helpers now live in src/lib/courses.js.
 
 const curriculum = {
-  title: "AI Dev School",
+  id: "web",
+  title: "Web & AI Foundations",
   tagline: "From passenger to driver: read the code your AI writes, and steer it.",
   modules: [
     {
@@ -120,29 +122,6 @@ const curriculum = {
   ],
 };
 
-// Derived helpers (pure data walks — no framework imports here).
-export function lessonPath(lessonId) {
-  const moduleId = lessonId.split("-")[0];
-  return `modules/module-${moduleId}/lesson-${lessonId}.js`;
-}
-
-export function allLessons() {
-  return curriculum.modules.flatMap((m) =>
-    m.lessons.map((l) => ({ ...l, moduleId: m.id, moduleTitle: m.title }))
-  );
-}
-
-export function findLesson(lessonId) {
-  return allLessons().find((l) => l.id === lessonId) || null;
-}
-
-export function adjacentLessons(lessonId) {
-  const flat = allLessons();
-  const i = flat.findIndex((l) => l.id === lessonId);
-  return {
-    prev: i > 0 ? flat[i - 1] : null,
-    next: i >= 0 && i < flat.length - 1 ? flat[i + 1] : null,
-  };
-}
-
+// Structure only — the pure-data helpers (allLessons/findLesson/…) are shared
+// across courses and live in src/lib/courses.js, taking a courseId.
 export default curriculum;

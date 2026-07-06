@@ -1,28 +1,33 @@
 /*
-  Lesson loader. Maps every lesson module under src/content/modules to its
-  lesson id via import.meta.glob (lazy), so the lesson route code-splits and a
-  file's absence never breaks the build. Content files may not exist yet —
-  callers handle "missing" and "error" states.
+  Lesson loader. Maps every lesson module under src/content/courses/<course>/
+  modules to a "<course>/<lessonId>" key via import.meta.glob (lazy), so the
+  lesson route code-splits and a file's absence never breaks the build. Content
+  files may not exist yet (gamedev) — callers handle "missing" and "error".
 */
 
-// Lazy glob: values are functions returning a dynamic import() Promise.
-const modules = import.meta.glob("../content/modules/**/lesson-*.js");
+// Lazy glob across all courses: values are functions returning import() Promises.
+const modules = import.meta.glob("../content/courses/*/modules/**/lesson-*.js");
 
-// Build id -> importer map. Filenames are lesson-<id>.js (id may contain "-").
-const byId = {};
+// Build "<course>/<id>" -> importer map. Paths look like
+// ../content/courses/web/modules/module-1/lesson-1-5.js
+const byKey = {};
 for (const path in modules) {
-  const match = /lesson-([^/]+)\.js$/.exec(path);
-  if (match) byId[match[1]] = modules[path];
+  const match = /courses\/([^/]+)\/modules\/.*\/lesson-([^/]+)\.js$/.exec(path);
+  if (match) byKey[`${match[1]}/${match[2]}`] = modules[path];
 }
 
-export function hasLesson(id) {
-  return Boolean(byId[id]);
+function keyFor(courseId, lessonId) {
+  return `${courseId}/${lessonId}`;
+}
+
+export function hasLesson(courseId, lessonId) {
+  return Boolean(byKey[keyFor(courseId, lessonId)]);
 }
 
 // Returns { status: "missing" } if no file, else imports and returns
 // { status: "ok", lesson } or { status: "error", error }.
-export async function loadLesson(id) {
-  const importer = byId[id];
+export async function loadLesson(courseId, lessonId) {
+  const importer = byKey[keyFor(courseId, lessonId)];
   if (!importer) return { status: "missing" };
   try {
     const mod = await importer();
@@ -36,7 +41,10 @@ export async function loadLesson(id) {
   }
 }
 
-// Which lesson ids currently have content files present (for progress-aware UI).
-export function writtenLessonIds() {
-  return Object.keys(byId);
+// Which lesson ids in a course currently have content files present.
+export function writtenLessonIds(courseId) {
+  const prefix = `${courseId}/`;
+  return Object.keys(byKey)
+    .filter((k) => k.startsWith(prefix))
+    .map((k) => k.slice(prefix.length));
 }

@@ -1,67 +1,73 @@
 /*
-  Lesson page. Loads the lesson module by id (loading / missing / error
-  states). Renders header, objectives card, blocks in order, the stamp footer
-  (the signature "LOGGED" moment), and prev/next lesson cards. Records
+  Lesson page. Loads the lesson module by (course, id) — loading / missing /
+  error states. Renders header, objectives card, blocks in order, the stamp
+  footer (the signature "LOGGED" moment), and prev/next lesson cards. Records
   lastLesson on view. Never crashes on a missing or import-failing lesson.
+  Scoped to the active course from the shell.
 */
 import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { adjacentLessons, findLesson } from "../content/curriculum.js";
+import { adjacentLessons, findLesson } from "../lib/courses.js";
 import { loadLesson } from "../lib/lessons.js";
 import { useProgress } from "../lib/progress.jsx";
-import { useCrumbs } from "../components/Layout.jsx";
+import { useCourse, useCrumbs } from "../components/Layout.jsx";
 import BlockRenderer from "../components/blocks/BlockRenderer.jsx";
 import Stamp from "../components/Stamp.jsx";
 import { IconArrowLeft, IconArrowRight, IconCheck } from "../components/Icons.jsx";
 import NotFound from "./NotFound.jsx";
 
 export default function LessonPage() {
+  const { courseId } = useCourse();
   const { lessonId } = useParams();
   // Memoize the curriculum lookup: findLesson returns a fresh object each call,
   // so a stable reference is needed to keep effects from re-firing every render.
-  const meta = useMemo(() => findLesson(lessonId), [lessonId]);
+  const meta = useMemo(() => findLesson(courseId, lessonId), [courseId, lessonId]);
   const setCrumbs = useCrumbs();
   const { stamps, stampLesson, unstampLesson, setLastLesson } = useProgress();
 
   const [state, setState] = useState({ status: "loading" });
   const [justStamped, setJustStamped] = useState(false);
 
-  // Load content whenever the id changes; guard against races on fast nav.
+  // Load content whenever the course/id changes; guard against races on fast nav.
   useEffect(() => {
     let alive = true;
     setState({ status: "loading" });
     setJustStamped(false);
     if (!meta) return;
-    loadLesson(lessonId).then((res) => {
+    loadLesson(courseId, lessonId).then((res) => {
       if (alive) setState(res);
     });
     return () => {
       alive = false;
     };
-  }, [lessonId, meta]);
+  }, [courseId, lessonId, meta]);
 
   // Publish breadcrumb + remember this as the last-viewed lesson.
   useEffect(() => {
     if (!meta) return;
     setCrumbs([
-      { label: `Module ${meta.moduleId}`, to: `/module/${meta.moduleId}` },
+      { label: `Module ${meta.moduleId}`, to: `/course/${courseId}/module/${meta.moduleId}` },
       { label: meta.id },
     ]);
-    setLastLesson(lessonId);
-  }, [meta, lessonId, setCrumbs, setLastLesson]);
+    setLastLesson(courseId, lessonId);
+  }, [meta, courseId, lessonId, setCrumbs, setLastLesson]);
 
   if (!meta) return <NotFound kind="lesson" />;
 
-  const { prev, next } = adjacentLessons(lessonId);
-  const stampedDate = stamps?.[lessonId];
+  const { prev, next } = adjacentLessons(courseId, lessonId);
+  const stampedDate = stamps?.[`${courseId}:${lessonId}`];
 
   return (
     <article className="page lesson-page">
-      <LessonHeader meta={meta} lesson={state.status === "ok" ? state.lesson : null} />
+      <LessonHeader
+        courseId={courseId}
+        meta={meta}
+        lesson={state.status === "ok" ? state.lesson : null}
+      />
 
       {state.status === "loading" && <LessonSkeleton />}
-      {state.status === "missing" && <PrinterState meta={meta} />}
-      {state.status === "error" && <ErrorState meta={meta} error={state.error} />}
+      {state.status === "missing" && <PrinterState courseId={courseId} meta={meta} />}
+      {state.status === "error" && <ErrorState courseId={courseId} meta={meta} error={state.error} />}
 
       {state.status === "ok" && (
         <>
@@ -83,7 +89,7 @@ export default function LessonPage() {
 
           <div className="lesson-blocks">
             {state.lesson.blocks.map((block, i) => (
-              <BlockRenderer key={i} block={block} lessonId={lessonId} blockIndex={i} />
+              <BlockRenderer key={i} block={block} courseId={courseId} lessonId={lessonId} blockIndex={i} />
             ))}
           </div>
 
@@ -91,11 +97,11 @@ export default function LessonPage() {
             stampedDate={stampedDate}
             justStamped={justStamped}
             onStamp={() => {
-              stampLesson(lessonId);
+              stampLesson(courseId, lessonId);
               setJustStamped(true);
             }}
             onUnstamp={() => {
-              unstampLesson(lessonId);
+              unstampLesson(courseId, lessonId);
               setJustStamped(false);
             }}
           />
@@ -104,7 +110,7 @@ export default function LessonPage() {
 
       <nav className="lesson-nav" aria-label="Lesson navigation">
         {prev ? (
-          <Link to={`/lesson/${prev.id}`} className="lesson-nav-card prev">
+          <Link to={`/course/${courseId}/lesson/${prev.id}`} className="lesson-nav-card prev">
             <span className="lesson-nav-dir">
               <IconArrowLeft size={15} /> Previous
             </span>
@@ -115,7 +121,7 @@ export default function LessonPage() {
           <span />
         )}
         {next ? (
-          <Link to={`/lesson/${next.id}`} className="lesson-nav-card next">
+          <Link to={`/course/${courseId}/lesson/${next.id}`} className="lesson-nav-card next">
             <span className="lesson-nav-dir">
               Next <IconArrowRight size={15} />
             </span>
@@ -130,10 +136,10 @@ export default function LessonPage() {
   );
 }
 
-function LessonHeader({ meta, lesson }) {
+function LessonHeader({ courseId, meta, lesson }) {
   return (
     <header className="lesson-header">
-      <Link to={`/module/${meta.moduleId}`} className="chip chip-accent lesson-crumb">
+      <Link to={`/course/${courseId}/module/${meta.moduleId}`} className="chip chip-accent lesson-crumb">
         Module {meta.moduleId} · {meta.moduleTitle}
       </Link>
       <h1 className="lesson-title">{lesson?.title || meta.title}</h1>
@@ -181,7 +187,7 @@ function LessonSkeleton() {
 }
 
 // The "still at the printer's" empty state for a not-yet-written lesson.
-function PrinterState({ meta }) {
+function PrinterState({ courseId, meta }) {
   return (
     <div className="empty-card dashed lesson-empty">
       <span className="eyebrow">Still at the printer's</span>
@@ -190,14 +196,14 @@ function PrinterState({ meta }) {
         Lesson {meta.id} — “{meta.title}” — is being written. Check back soon, or keep driving
         with another lesson.
       </p>
-      <Link to={`/module/${meta.moduleId}`} className="btn btn-secondary">
+      <Link to={`/course/${courseId}/module/${meta.moduleId}`} className="btn btn-secondary">
         Back to Module {meta.moduleId}
       </Link>
     </div>
   );
 }
 
-function ErrorState({ meta, error }) {
+function ErrorState({ courseId, meta, error }) {
   return (
     <div className="empty-card dashed lesson-empty is-error">
       <span className="eyebrow">Printing error</span>
@@ -207,7 +213,7 @@ function ErrorState({ meta, error }) {
         unaffected.
       </p>
       {error?.message && <pre className="empty-error-detail">{error.message}</pre>}
-      <Link to={`/module/${meta.moduleId}`} className="btn btn-secondary">
+      <Link to={`/course/${courseId}/module/${meta.moduleId}`} className="btn btn-secondary">
         Back to Module {meta.moduleId}
       </Link>
     </div>

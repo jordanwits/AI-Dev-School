@@ -6,13 +6,17 @@ const COPY = {
     title: "That page isn't in the manual",
     body: "The road you followed doesn't lead anywhere we've printed yet.",
   },
+  course: {
+    title: "No such course",
+    body: "That course isn't on the library shelf. Pick one from the home page.",
+  },
   module: {
     title: "No such module",
-    body: "That module number isn't part of the course.",
+    body: "That module number isn't part of this course.",
   },
   lesson: {
     title: "No such lesson",
-    body: "That lesson id isn't in the curriculum.",
+    body: "That lesson id isn't in this course's curriculum.",
   },
 };
 
@@ -25,7 +29,7 @@ export default function NotFound({ kind = "route" }) {
         <h1 className="empty-title">{c.title}</h1>
         <p className="empty-body">{c.body}</p>
         <Link to="/" className="btn btn-primary">
-          Back to the logbook
+          Back to the library
         </Link>
       </div>
     </div>

@@ -36,9 +36,9 @@ function Step({ text }) {
   );
 }
 
-export default function Mission({ block, lessonId, blockIndex }) {
+export default function Mission({ block, courseId, lessonId, blockIndex }) {
   const { missionChecks, setMissionCheck } = useProgress();
-  const key = `${lessonId}:${blockIndex}`;
+  const key = `${courseId}:${lessonId}:${blockIndex}`;
   const checks = missionChecks[key] || {};
   const allChecked =
     block.checklist.length > 0 && block.checklist.every((c) => checks[c.id]);

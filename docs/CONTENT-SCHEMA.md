@@ -58,7 +58,8 @@ blocks (no imports, no DOM in `predict-output`; DOM allowed in `sandbox` mode "w
 ### code  — static annotated listing (NOT editable, NOT runnable)
 ```js
 { type: "code",
-  lang: "js" | "jsx" | "html" | "css" | "json" | "sql" | "bash" | "diff" | "text", // REQUIRED
+  lang: "js" | "jsx" | "html" | "css" | "json" | "sql" | "bash" | "diff" | "text"
+      | "csharp" | "yaml",  // REQUIRED ("csharp"/"yaml": gamedev course — see docs/GAMEDEV-ADDENDUM.md)
   title: "utils/formatPrice.js",     // optional, shown as filename chip
   code: `...`,                        // REQUIRED
   annotations: [                      // optional

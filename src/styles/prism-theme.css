@@ -62,9 +62,24 @@
 .screen .token.keyword {
   color: var(--syn-keyword);
 }
+/* YAML keys tokenize as `key atrule`; color them like the mapping label they
+   are, matching keywords. */
+.screen .token.key {
+  color: var(--syn-keyword);
+}
 .screen .token.function,
 .screen .token.class-name {
   color: var(--syn-function);
+}
+/* C# namespaces and null; YAML plain scalars — read as ordinary screen text
+   rather than falling through to punctuation grey. */
+.screen .token.namespace {
+  color: var(--syn-function);
+  opacity: 1;
+}
+.screen .token.null,
+.screen .token.scalar {
+  color: var(--screen-text);
 }
 .screen .token.tag {
   color: var(--syn-tag);

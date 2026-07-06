@@ -1,17 +1,19 @@
 /*
-  Glossary. Loads src/content/glossary.js dynamically (absent → friendly
-  "being compiled" state). Search filters as you type; terms group under big
-  Fraunces letter headers; two columns on wide screens. Each term may carry a
-  "lesson N-N" chip linking to that lesson.
+  Glossary for the active course. Loads courses/<course>/glossary.js
+  dynamically (absent → friendly "being compiled" state, e.g. gamedev). Search
+  filters as you type; terms group under big Fraunces letter headers; two
+  columns on wide screens. Each term may carry a "lesson N-N" chip linking to
+  that lesson within this course.
 */
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { loadGlossary } from "../lib/glossary.js";
-import { useCrumbs } from "../components/Layout.jsx";
+import { useCourse, useCrumbs } from "../components/Layout.jsx";
 import { renderInline } from "../lib/markdown.jsx";
 import { IconSearch } from "../components/Icons.jsx";
 
 export default function Glossary() {
+  const { courseId } = useCourse();
   const setCrumbs = useCrumbs();
   const [state, setState] = useState({ status: "loading" });
   const [query, setQuery] = useState("");
@@ -20,11 +22,12 @@ export default function Glossary() {
 
   useEffect(() => {
     let alive = true;
-    loadGlossary().then((res) => alive && setState(res));
+    setState({ status: "loading" });
+    loadGlossary(courseId).then((res) => alive && setState(res));
     return () => {
       alive = false;
     };
-  }, []);
+  }, [courseId]);
 
   const groups = useMemo(() => {
     if (state.status !== "ok") return [];
@@ -72,12 +75,12 @@ export default function Glossary() {
       {state.status === "missing" && (
         <div className="empty-card dashed">
           <span className="eyebrow">In production</span>
-          <h2 className="empty-title">The glossary is still being compiled</h2>
+          <h2 className="empty-title">This glossary is still being compiled</h2>
           <p className="empty-body">
             Definitions are written alongside the lessons. It'll appear here as soon as it's set
             in type.
           </p>
-          <Link to="/" className="btn btn-secondary">
+          <Link to={`/course/${courseId}`} className="btn btn-secondary">
             Back to the logbook
           </Link>
         </div>
@@ -107,7 +110,7 @@ export default function Glossary() {
                     <dt className="glossary-term">
                       {t.term}
                       {t.seeLesson && (
-                        <Link to={`/lesson/${t.seeLesson}`} className="chip glossary-see">
+                        <Link to={`/course/${courseId}/lesson/${t.seeLesson}`} className="chip glossary-see">
                           lesson {t.seeLesson}
                         </Link>
                       )}
