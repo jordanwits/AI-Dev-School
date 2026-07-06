@@ -1,0 +1,64 @@
+/*
+  App shell: sidebar + sticky top bar + routed main column. Manages the
+  responsive drawer (<1000px): the sidebar becomes an overlay toggled by the
+  top-bar menu button and dismissed by a scrim, Escape, or navigation.
+
+  Pages publish their breadcrumb through CrumbsContext (useCrumbs).
+*/
+import { createContext, useCallback, useContext, useEffect, useState } from "react";
+import { Outlet, useLocation } from "react-router-dom";
+import Sidebar from "./Sidebar.jsx";
+import TopBar from "./TopBar.jsx";
+
+const CrumbsContext = createContext(() => {});
+export function useCrumbs() {
+  return useContext(CrumbsContext);
+}
+
+export default function Layout() {
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [crumbs, setCrumbs] = useState([]);
+  const location = useLocation();
+
+  // Close the drawer and reset scroll on every navigation.
+  useEffect(() => {
+    setDrawerOpen(false);
+    window.scrollTo(0, 0);
+  }, [location.pathname]);
+
+  // Escape closes the drawer.
+  useEffect(() => {
+    if (!drawerOpen) return;
+    const onKey = (e) => e.key === "Escape" && setDrawerOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [drawerOpen]);
+
+  const publishCrumbs = useCallback((c) => setCrumbs(c || []), []);
+
+  return (
+    <CrumbsContext.Provider value={publishCrumbs}>
+      <div className={`app-shell ${drawerOpen ? "drawer-open" : ""}`}>
+        <div className="sidebar-slot">
+          <Sidebar onNavigate={() => setDrawerOpen(false)} />
+        </div>
+
+        {drawerOpen && (
+          <button
+            type="button"
+            className="scrim"
+            aria-label="Close menu"
+            onClick={() => setDrawerOpen(false)}
+          />
+        )}
+
+        <div className="main-slot">
+          <TopBar crumbs={crumbs} onMenu={() => setDrawerOpen((v) => !v)} />
+          <main className="main-column" id="main">
+            <Outlet />
+          </main>
+        </div>
+      </div>
+    </CrumbsContext.Provider>
+  );
+}

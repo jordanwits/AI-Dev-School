@@ -1,0 +1,627 @@
+// Lesson 2-1 — The Life of a Value
+// Module 2: Following the Data
+// Assumes all of module 0 and module 1 (files, variables, types,
+// arrays/objects, functions, control flow incl. .map, whole-file
+// reading). No scope, state, events, async, or errors yet — those
+// are lessons 2-2 through 2-6.
+
+export default {
+  id: "2-1",
+  title: "The Life of a Value",
+  minutes: 22,
+  objectives: [
+    "Trace one value across a chain of function calls, hop by hop",
+    "Recognize that a value can gain a new variable name at every " +
+      "hop without becoming a different value",
+    "Read a short pipeline of functions as one story: input, " +
+      "transform, transform, output",
+  ],
+  blocks: [
+    {
+      type: "text",
+      body: [
+        "Ask your AI for a signup form and read the code it hands",
+        "back. Somewhere in there, the text someone typed shows up",
+        "as `rawName`, then `trimmed`, then `cleanedName`, then",
+        "`displayName` — four names for what feels like it should",
+        "be one thing. Nothing is being copied or lost. One value",
+        "is just passing through four hands, and each hand calls it",
+        "something new.",
+        "",
+        "That's not the AI being sloppy. It's the normal shape of",
+        "almost every feature you'll ever read: a value is born",
+        "somewhere, gets handed through a short chain of functions,",
+        "each one changing it a little, until it lands at wherever",
+        "it was headed. Learn to follow that journey and you can",
+        "read *any* file this shape shows up in — which is most of",
+        "them.",
+      ].join("\n"),
+    },
+    {
+      type: "callout",
+      variant: "why",
+      title: "Why this is the skill, not just a fact",
+      body: [
+        "In module 1 you learned to read one line, then one",
+        "function, at a time. Real bugs rarely live in one line —",
+        "they live in the *journey*. \"The price is wrong on screen\"",
+        "usually means one step in a chain quietly did the wrong",
+        "thing. You can't find that step unless you can follow the",
+        "value through every hop first.",
+      ].join("\n"),
+    },
+    {
+      type: "text",
+      body: [
+        "## A value's whole life is: arrive, change, change, leave",
+        "",
+        "Think of a **package moving through the mail**. It starts",
+        "as whatever the sender dropped off — a box with stuff in",
+        "it. At the first sorting center, a worker doesn't rename",
+        "the box \"a different package\"; they slap on a routing",
+        "label and send it onward. At the next depot, someone adds",
+        "*another* label for local delivery. By the time the courier",
+        "carries it to your door, it's had three different labels",
+        "and is still, undeniably, the same box that left the",
+        "sender.",
+        "",
+        "Code moves values the same way. A **pipeline** is a short",
+        "chain of functions where one function's returned value",
+        "becomes the next function's input — the value travels",
+        "down the chain, and it can pick up a new variable name at",
+        "every stop, the way that package picks up a new label at",
+        "every depot. The value underneath doesn't change identity",
+        "just because you're calling it something new; it changes",
+        "*because a function transformed it*, and each transform",
+        "deserves the new name.",
+      ].join("\n"),
+    },
+    {
+      type: "callout",
+      variant: "term",
+      title: "Pipeline",
+      body: [
+        "A short chain of functions where each one's returned value",
+        "feeds straight into the next one's call. Nothing fancy — it",
+        "just means \"first do this, then hand the result to that,",
+        "then hand *that* result to a third thing.\" You've already",
+        "read single function calls (lesson 1-5); a pipeline is a",
+        "few of those, back to back.",
+      ].join("\n"),
+    },
+    {
+      type: "walkthrough",
+      lang: "js",
+      title: "One typed name, three stops, one printed greeting",
+      intro: [
+        "Someone typed their name into a form with stray spaces.",
+        "Watch one value travel through three functions before it",
+        "reaches the screen — and notice how many different names",
+        "it answers to along the way.",
+      ].join("\n"),
+      code: [
+        "function cleanName(rawName) {",
+        "  return rawName.trim();",
+        "}",
+        "",
+        "function titleCase(cleanedName) {",
+        '  const words = cleanedName.split(" ");',
+        "  const capped = words.map((word) =>",
+        "    word[0].toUpperCase() + word.slice(1)",
+        "  );",
+        '  return capped.join(" ");',
+        "}",
+        "",
+        "function greeting(displayName) {",
+        "  return `Welcome, ${displayName}!`;",
+        "}",
+        "",
+        'const typed = "  ada lovelace  ";',
+        "const trimmed = cleanName(typed);",
+        "const proper = titleCase(trimmed);",
+        "const message = greeting(proper);",
+        "console.log(message);",
+      ].join("\n"),
+      steps: [
+        {
+          lines: [16, 16],
+          title: "The value is born here",
+          text: [
+            "`typed` holds the raw string exactly as it arrived —",
+            "`\"  ada lovelace  \"`, spaces and all. This is stop",
+            "zero: nothing has transformed it yet.",
+          ].join("\n"),
+        },
+        {
+          lines: [17, 17],
+          title: "First hop: cleanName",
+          text: [
+            "`cleanName(typed)` is a call (lesson 1-5): `typed`",
+            "fills the parameter `rawName` inside the function.",
+            "`.trim()` strips the leading and trailing spaces, so it",
+            "returns `\"ada lovelace\"`. That comes back and gets",
+            "stored under a *new* name, `trimmed`. Same value, new",
+            "label — like the first sorting-center tag.",
+          ].join("\n"),
+        },
+        {
+          lines: [5, 10],
+          title: "Second hop: titleCase, in three small moves",
+          text: [
+            "`titleCase(trimmed)` receives `\"ada lovelace\"` as",
+            "`cleanedName`. Line 6 splits it on the space into",
+            "`[\"ada\", \"lovelace\"]`. Line 7 uses `.map()` (lesson",
+            "1-6: run this on every item, collect the results) to",
+            "capitalize each word's first letter. Line 10 glues the",
+            "capitalized words back into one string with `.join()`.",
+          ].join("\n"),
+        },
+        {
+          lines: [18, 18],
+          title: "The second hop lands",
+          text: [
+            "Back at the call site, `titleCase(trimmed)` hands back",
+            '`"Ada Lovelace"`, which lands in yet another new name:',
+            "`proper`. That's two hops, two transforms, two new",
+            "names — and still the same value the user typed.",
+          ].join("\n"),
+        },
+        {
+          lines: [13, 15],
+          title: "Third hop: greeting",
+          text: [
+            "`greeting(proper)` takes `\"Ada Lovelace\"` as",
+            "`displayName` and drops it into a template literal",
+            "(lesson 1-5's `${}`), returning",
+            '`"Welcome, Ada Lovelace!"`. This function\'s only job',
+            "is to wrap the value in a sentence — a small, honest",
+            "transform, same as the other two.",
+          ].join("\n"),
+        },
+        {
+          lines: [19, 20],
+          title: "The value reaches its destination",
+          text: [
+            "`message` gets that finished sentence, and line 20",
+            "prints it. Read the whole trip as one sentence: typed",
+            "text arrived messy, got trimmed, got capitalized, got",
+            "wrapped in a greeting, and landed on the screen — four",
+            "names, one value, three small functions doing the",
+            "carrying.",
+          ].join("\n"),
+        },
+      ],
+    },
+    {
+      type: "text",
+      body: [
+        "## Same value, new name — every single hop",
+        "",
+        "Here's the part that trips people up when reading AI code:",
+        "`typed`, `trimmed`, `proper`, and the string inside",
+        "`message` are never compared or checked against each other",
+        "anywhere. Nothing in the file says \"these are the same",
+        "value.\" You just have to *notice* it, by tracing which",
+        "variable receives which function's return value.",
+        "",
+        "This is where the mail-relay analogy shows its seam: a real",
+        "package keeps its physical contents no matter how many",
+        "labels get stuck on it — you could open the box and check.",
+        "A value in code has no box to open and no permanent ID",
+        "glued to it. If a function transforms it, what you're left",
+        "holding really is a new value (a capitalized string is not",
+        "the same string as the messy one) — it's just *descended*",
+        "from the old one, one hop back. Tracing a pipeline means",
+        "following that lineage, hop by hop, not looking for some",
+        "tag that says \"same thing.\"",
+      ].join("\n"),
+    },
+    {
+      type: "callout",
+      variant: "tip",
+      title: "Follow the return, ignore the label",
+      body: [
+        "When an AI hands you a chain of functions and you feel",
+        "lost, don't try to memorize every variable name. Instead,",
+        "for each line, ask one question: \"what did the *previous*",
+        "line return, and which name did it just get stored under?\"",
+        "Answer that line by line and you've traced the whole",
+        "pipeline — no matter how many times the value gets",
+        "renamed along the way.",
+      ].join("\n"),
+    },
+    {
+      type: "predict-output",
+      lang: "js",
+      code: [
+        "function applyDiscount(subtotal) {",
+        "  return subtotal * 0.9;",
+        "}",
+        "",
+        "function addCurrency(discounted) {",
+        "  return `$${discounted.toFixed(2)}`;",
+        "}",
+        "",
+        "const cartSubtotal = 40;",
+        "const afterDiscount = applyDiscount(cartSubtotal);",
+        "const priceTag = addCurrency(afterDiscount);",
+        "console.log(priceTag);",
+      ].join("\n"),
+      prompt: [
+        "A cart subtotal travels through two functions before it's",
+        "printed. What shows up in the console?",
+      ].join("\n"),
+      choices: [
+        {
+          text: "`$36.00`",
+          correct: true,
+          feedback: [
+            "Right. `40` becomes `36` in `applyDiscount` (`40 *",
+            "0.9`), stored as `afterDiscount`. Then `addCurrency`",
+            "turns `36` into the string `\"$36.00\"`, stored as",
+            "`priceTag`. Three names, one value, two small hops.",
+          ].join("\n"),
+        },
+        {
+          text: "`40`, unchanged, because nothing prints in between",
+          correct: false,
+          feedback: [
+            "The value absolutely changes — it's just that nothing",
+            "prints it until the very last line. `applyDiscount`",
+            "and `addCurrency` both run and both transform the",
+            "value; you only *see* the final result, `\"$36.00\"`.",
+          ].join("\n"),
+        },
+        {
+          text: "`$40.00`, because the discount is applied to the " +
+            "string, not the number",
+          correct: false,
+          feedback: [
+            "The order runs the other way: `applyDiscount` does its",
+            "math on the plain number `40` first, producing `36`.",
+            "Only *after* that does `addCurrency` turn it into a",
+            "dollar string. By the time it's text, the discount has",
+            "already happened.",
+          ].join("\n"),
+        },
+        {
+          text: "An error, because `discounted` was never declared",
+          correct: false,
+          feedback: [
+            "`discounted` is a parameter (lesson 1-5) — a blank on",
+            "`addCurrency`'s recipe card. It gets filled the moment",
+            "`addCurrency(afterDiscount)` is called, the same way",
+            "any parameter does. No error here.",
+          ].join("\n"),
+        },
+      ],
+      explanation: [
+        "Trace it hop by hop. `cartSubtotal` is `40`. It enters",
+        "`applyDiscount` and comes back as `36`, now named",
+        "`afterDiscount`. That `36` enters `addCurrency` and comes",
+        "back as the string `\"$36.00\"`, now named `priceTag`. Three",
+        "variable names, one line of printing, and a value that got",
+        "a little more finished at each stop — exactly the shape",
+        "from the walkthrough, just with a price instead of a name.",
+      ].join("\n"),
+    },
+    {
+      type: "text",
+      body: [
+        "## Every value is headed somewhere",
+        "",
+        "Notice that both examples end the same way: the finished",
+        "value gets handed to `console.log`, which is a stand-in",
+        "for a **destination** — somewhere the value's job is done",
+        "and it leaves the pipeline. In a real app, that destination",
+        "is usually one of three places: shown on the screen, sent",
+        "off to a server, or saved somewhere for later. You'll meet",
+        "the server and the \"saved somewhere\" in later modules — for",
+        "now, the point is simpler: every pipeline you read is worth",
+        "tracing *because* it ends up somewhere that matters. If the",
+        "destination shows the wrong thing, the bug lives in one of",
+        "the hops before it, not in the destination itself.",
+      ].join("\n"),
+    },
+    {
+      type: "callout",
+      variant: "warning",
+      title: "Don't assume the last name is the whole story",
+      body: [
+        "If an AI-written pipeline gives a wrong answer, the",
+        "temptation is to stare at the last variable — the one",
+        "that's actually wrong on screen. But that variable is",
+        "usually innocent; it's just holding whatever the *previous*",
+        "hop handed it. Walk backward, one `return` at a time, until",
+        "you find the hop that first produced a bad value. That's",
+        "where the real fix belongs.",
+      ].join("\n"),
+    },
+    {
+      type: "quiz",
+      title: "Check yourself",
+      questions: [
+        {
+          prompt: [
+            "In a pipeline of three functions, why does the value",
+            "usually get a new variable name at every hop?",
+          ].join("\n"),
+          multi: false,
+          choices: [
+            {
+              text: "Each function returns a transformed value, and " +
+                "the new name reflects the new shape",
+              correct: true,
+              feedback: [
+                "Yes. A new name isn't required by the language — it's",
+                "a convention for tracking that the value has been",
+                "changed and is a step further along than it was.",
+              ].join("\n"),
+            },
+            {
+              text: "JavaScript forces you to use a different " +
+                "variable name after every function call",
+              correct: false,
+              feedback: [
+                "Nothing forces this. You could technically reuse one",
+                "name the whole way through. Developers (and AI tools)",
+                "choose new names as a courtesy, to mark that the",
+                "value has moved to a new stage.",
+              ].join("\n"),
+            },
+            {
+              text: "The original value is deleted once a function " +
+                "returns something new",
+              correct: false,
+              feedback: [
+                "The original value isn't deleted — its variable",
+                "(`typed`, say) still holds its original string for as",
+                "long as that variable exists. A *new* variable is",
+                "created to hold the *new* value; the old one is just",
+                "no longer used after that point.",
+              ].join("\n"),
+            },
+            {
+              text: "It's a bug — a well-written pipeline reuses one " +
+                "name throughout",
+              correct: false,
+              feedback: [
+                "It's the opposite of a bug. Renaming at each",
+                "transform is a normal, readable habit — it tells you,",
+                "at a glance, that this variable has been through a",
+                "step the earlier one hadn't.",
+              ].join("\n"),
+            },
+          ],
+          explanation: [
+            "Nothing in JavaScript requires a new name per hop — it's",
+            "a habit that makes pipelines easier to read. Each new",
+            "name is a small sign saying \"this value has been through",
+            "one more transform than the last name had.\" Learning to",
+            "read past the changing names, to the one value traveling",
+            "underneath, is the whole skill this lesson teaches.",
+          ].join("\n"),
+        },
+        {
+          prompt: [
+            "What prints? Trace the value through both functions",
+            "before answering.",
+          ].join("\n"),
+          code: [
+            "function shout(text) {",
+            "  return text.toUpperCase();",
+            "}",
+            "",
+            "function addExclaim(shouted) {",
+            '  return shouted + "!!!";',
+            "}",
+            "",
+            'const input = "watch out";',
+            "const loud = shout(input);",
+            "const alert = addExclaim(loud);",
+            "console.log(alert);",
+          ].join("\n"),
+          lang: "js",
+          multi: false,
+          choices: [
+            {
+              text: "`WATCH OUT!!!`",
+              correct: true,
+              feedback: [
+                "Correct. `shout(input)` uppercases `\"watch out\"` into",
+                "`\"WATCH OUT\"`, stored as `loud`. `addExclaim(loud)`",
+                "glues on `\"!!!\"`, giving `\"WATCH OUT!!!\"`, stored as",
+                "`alert` and printed on the last line.",
+              ].join("\n"),
+            },
+            {
+              text: "`watch out!!!`",
+              correct: false,
+              feedback: [
+                "The exclamation points are right, but the casing",
+                "isn't — `shout` runs *first* and uppercases the whole",
+                "string before `addExclaim` ever sees it. By the time",
+                "`\"!!!\"` gets added, the text is already shouting.",
+              ].join("\n"),
+            },
+            {
+              text: "`WATCH OUT`, with no exclamation points",
+              correct: false,
+              feedback: [
+                "`addExclaim` really does run — its whole job is",
+                "adding `\"!!!\"`, and `alert` is what actually gets",
+                "printed, not `loud`. Skipping straight to `loud` misses",
+                "the second hop in the pipeline.",
+              ].join("\n"),
+            },
+            {
+              text: "An error, because `shouted` and `text` are " +
+                "different names for the same thing",
+              correct: false,
+              feedback: [
+                "That's completely fine and expected — a parameter",
+                "name only has to make sense inside its own function.",
+                "`addExclaim` is free to call its input `shouted` even",
+                "though the value arrived under the name `loud` outside.",
+              ].join("\n"),
+            },
+          ],
+          explanation: [
+            "Two hops: `input` (`\"watch out\"`) enters `shout` and",
+            "comes back upper-cased as `loud`. `loud` enters",
+            "`addExclaim` and comes back with `\"!!!\"` glued on as",
+            "`alert`. The printed line reflects *both* transforms in",
+            "order — case changes first, punctuation second — because",
+            "that's the order the pipeline actually ran in.",
+          ].join("\n"),
+        },
+        {
+          prompt: [
+            "Your AI built a checkout flow. The final price shown to",
+            "the customer is wrong, but you can see three functions",
+            "in a row, each transforming the price a little. What's",
+            "the smartest first move?",
+          ].join("\n"),
+          multi: false,
+          choices: [
+            {
+              text: "Walk backward from the final value, checking " +
+                "each hop's return against what it should be",
+              correct: true,
+              feedback: [
+                "Exactly the move from this lesson's warning callout.",
+                "The last variable just displays what it was handed —",
+                "walking backward finds the hop that first went wrong.",
+              ].join("\n"),
+            },
+            {
+              text: "Assume the last function is broken, since " +
+                "that's the one holding the wrong number",
+              correct: false,
+              feedback: [
+                "The last function usually just displays or formats",
+                "whatever it received — it's often innocent. The bug",
+                "is just as likely to be one or two hops earlier,",
+                "which is why walking backward through every hop beats",
+                "guessing based on where the wrong number surfaced.",
+              ].join("\n"),
+            },
+            {
+              text: "Rewrite all three functions from scratch to be " +
+                "safe",
+              correct: false,
+              feedback: [
+                "That throws away working code to fix one bad hop.",
+                "Tracing the value first tells you exactly which",
+                "function misbehaves, so you only need to touch that",
+                "one.",
+              ].join("\n"),
+            },
+            {
+              text: "Ignore the functions and check the number the " +
+                "customer typed in",
+              correct: false,
+              feedback: [
+                "Worth ruling out, but the question already tells you",
+                "the price passes through three transforming functions",
+                "— that's exactly the kind of pipeline this lesson is",
+                "about tracing, and it's the more likely place to look",
+                "first.",
+              ].join("\n"),
+            },
+          ],
+          explanation: [
+            "A pipeline bug hides in one specific hop, and the",
+            "symptom always shows up at the *end* — one or more steps",
+            "downstream from the real cause. Tracing backward from the",
+            "destination, checking each function's return value",
+            "against what it should have produced, is how you find",
+            "which hop is actually at fault instead of guessing.",
+          ].join("\n"),
+        },
+        {
+          prompt: [
+            "Which best describes what a `return` statement does " +
+              "*inside* a pipeline of function calls?",
+          ].join("\n"),
+          multi: false,
+          choices: [
+            {
+              text: "It hands a value to whichever call is waiting " +
+                "for it, often under a brand-new name",
+              correct: true,
+              feedback: [
+                "Right. `return` sends a value back to the spot that",
+                "called the function — and whatever's waiting there",
+                "(often `const someNewName = ...`) is free to store it",
+                "under any name it wants.",
+              ].join("\n"),
+            },
+            {
+              text: "It prints the value to the console automatically",
+              correct: false,
+              feedback: [
+                "Returning and printing are separate acts (a callback",
+                "to lesson 1-5). `return` only hands the value back to",
+                "the caller — something has to explicitly call",
+                "`console.log` for anything to actually show up.",
+              ].join("\n"),
+            },
+            {
+              text: "It permanently locks the value's variable name " +
+                "for the rest of the file",
+              correct: false,
+              feedback: [
+                "The opposite is true. `return` frees the value to be",
+                "picked up under a *different* name at the call site —",
+                "that's exactly how a value ends up with several names",
+                "as it travels through a pipeline.",
+              ].join("\n"),
+            },
+            {
+              text: "It deletes the parameter that was used inside " +
+                "the function",
+              correct: false,
+              feedback: [
+                "`return` doesn't delete anything. It just hands a",
+                "value outward; the parameter stops mattering",
+                "once the function finishes running.",
+              ].join("\n"),
+            },
+          ],
+          explanation: [
+            "`return` is the hand-off point in every hop: the moment",
+            "a function's work becomes a value the next line can",
+            "grab. Whatever name that value picks up outside the",
+            "function is a separate choice, made at the call site —",
+            "which is exactly why the same value can wear a new name",
+            "at every stop in a pipeline.",
+          ].join("\n"),
+        },
+      ],
+    },
+    {
+      type: "text",
+      body: [
+        "## When you're driving",
+        "",
+        "- When you read a pipeline, don't memorize the names —",
+        "trace the **returns**. Ask \"what did the last line hand",
+        "back, and where did it land?\" for each step in turn.",
+        "- If your AI's feature shows a wrong final value, work",
+        "**backward** from the destination through each hop, not",
+        "forward from the start. The bug is usually upstream of",
+        "where you first noticed it.",
+        "- When you ask your AI to explain a chain of functions, try:",
+        "\"trace this one value from where it's created to where",
+        "it's used, and tell me its name at every step.\" That forces",
+        "it to show you the journey instead of describing the",
+        "functions in isolation.",
+        "- A pipeline with five renamed variables and a pipeline",
+        "with one value doing five things are the same code. Don't",
+        "let the number of names fool you into thinking there's",
+        "more happening than there is.",
+      ].join("\n"),
+    },
+  ],
+};

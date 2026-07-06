@@ -1,0 +1,347 @@
+/* Reset + base typography + shared primitives (buttons, chips, stamp, odometer). */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 1.0625rem;
+  line-height: 1.7;
+  min-height: 100vh;
+  position: relative;
+}
+
+/* Paper grain overlay — barely-there noise fixed over everything. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background-image: var(--paper-grain);
+  background-size: 140px 140px;
+  opacity: 0.03;
+  pointer-events: none;
+  z-index: 9999;
+  mix-blend-mode: multiply;
+}
+
+img,
+svg {
+  max-width: 100%;
+  display: block;
+}
+
+a {
+  color: var(--accent);
+  text-decoration: none;
+}
+a:hover {
+  color: var(--accent-deep);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  background: none;
+  border: none;
+}
+
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+/* Focus visibility — 2px accent ring, offset via a paper gap. */
+:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+  border-radius: 4px;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.12;
+  color: var(--ink);
+}
+
+/* --- Shared UI primitives --- */
+
+.eyebrow,
+.label {
+  font-family: var(--font-ui);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
+/* Buttons */
+.btn {
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: 0.92rem;
+  letter-spacing: 0.01em;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.62rem 1.15rem;
+  border-radius: var(--r-button);
+  border: 1px solid transparent;
+  transition: transform var(--dur-fast) var(--ease-out),
+    background-color var(--dur-fast) var(--ease-out),
+    box-shadow var(--dur-fast) var(--ease-out);
+  text-decoration: none;
+}
+.btn:hover {
+  text-decoration: none;
+}
+.btn:active {
+  transform: translateY(1px);
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: var(--paper-raised);
+}
+.btn-primary:hover {
+  background: var(--accent-deep);
+  color: var(--paper-raised);
+}
+
+.btn-secondary {
+  background: var(--paper-raised);
+  color: var(--ink);
+  border-color: var(--rule);
+}
+.btn-secondary:hover {
+  background: var(--paper-sunken);
+  color: var(--ink);
+}
+
+.btn-quiet {
+  background: transparent;
+  color: var(--ink-soft);
+  padding: 0.4rem 0.7rem;
+  font-size: 0.82rem;
+}
+.btn-quiet:hover {
+  color: var(--accent-deep);
+  background: var(--paper-sunken);
+}
+
+/* Chips */
+.chip {
+  font-family: var(--font-ui);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  background: var(--paper-sunken);
+  border: 1px solid var(--rule);
+  border-radius: var(--r-full);
+  padding: 0.22rem 0.65rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  white-space: nowrap;
+}
+.chip-accent {
+  color: var(--accent-deep);
+  background: color-mix(in srgb, var(--accent) 12%, var(--paper-raised));
+  border-color: color-mix(in srgb, var(--accent) 30%, var(--rule));
+}
+.chip-ok {
+  color: var(--ok);
+  background: color-mix(in srgb, var(--ok) 12%, var(--paper-raised));
+  border-color: color-mix(in srgb, var(--ok) 30%, var(--rule));
+}
+
+/* --- The logbook stamp: circular rubber-stamp badge --- */
+.stamp {
+  --stamp-color: var(--accent);
+  font-family: var(--font-ui);
+  color: var(--stamp-color);
+  border: 2px solid var(--stamp-color);
+  border-radius: var(--r-full);
+  width: 92px;
+  height: 92px;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  transform: rotate(-8deg);
+  gap: 0.1rem;
+  padding: 0.4rem;
+  opacity: 0.92;
+  box-shadow: inset 0 0 0 1px
+    color-mix(in srgb, var(--stamp-color) 40%, transparent);
+}
+.stamp .stamp-word {
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  line-height: 1;
+}
+.stamp .stamp-check {
+  font-size: 1.1rem;
+  line-height: 1;
+}
+.stamp .stamp-date {
+  font-size: 0.56rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  opacity: 0.85;
+}
+.stamp-ok {
+  --stamp-color: var(--ok);
+}
+
+/* Stamp entrance — rubber stamp hitting paper (squash-settle overshoot). */
+@keyframes stamp-hit {
+  0% {
+    opacity: 0;
+    transform: rotate(-8deg) scale(1.6);
+  }
+  55% {
+    opacity: 0.92;
+    transform: rotate(-8deg) scale(0.9);
+  }
+  75% {
+    transform: rotate(-8deg) scale(1.06);
+  }
+  100% {
+    opacity: 0.92;
+    transform: rotate(-8deg) scale(1);
+  }
+}
+.stamp-animate {
+  animation: stamp-hit var(--dur-stamp) var(--ease-overshoot) both;
+}
+
+/* --- Odometer: vertically rolling digits --- */
+.odometer {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.06em;
+  font-family: var(--font-display);
+  font-weight: 600;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.odometer-digit {
+  display: inline-block;
+  height: 1em;
+  overflow: hidden;
+  position: relative;
+}
+.odometer-reel {
+  display: flex;
+  flex-direction: column;
+  transition: transform var(--dur-mid) var(--ease-out);
+}
+.odometer-reel span {
+  height: 1em;
+  display: grid;
+  place-items: center;
+}
+
+/* --- Staggered reveal on mount (≤8 items) --- */
+@keyframes reveal-rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.reveal {
+  animation: reveal-rise 320ms var(--ease-out) both;
+}
+.reveal:nth-child(1) { animation-delay: 0ms; }
+.reveal:nth-child(2) { animation-delay: 40ms; }
+.reveal:nth-child(3) { animation-delay: 80ms; }
+.reveal:nth-child(4) { animation-delay: 120ms; }
+.reveal:nth-child(5) { animation-delay: 160ms; }
+.reveal:nth-child(6) { animation-delay: 200ms; }
+.reveal:nth-child(7) { animation-delay: 240ms; }
+.reveal:nth-child(8) { animation-delay: 280ms; }
+
+/* Answer feedback motions */
+@keyframes shake-x {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-4px); }
+  40% { transform: translateX(4px); }
+  60% { transform: translateX(-3px); }
+  80% { transform: translateX(3px); }
+}
+.shake {
+  animation: shake-x var(--dur-mid) var(--ease-out);
+}
+@keyframes pulse-ok {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.03); }
+  100% { transform: scale(1); }
+}
+.pulse-ok {
+  animation: pulse-ok var(--dur-fast) var(--ease-overshoot);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.visually-hidden-focusable:not(:focus):not(:focus-within) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+}
+
+/* Respect reduced motion — kill every animation and transition. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+  .stamp {
+    opacity: 0.92;
+    transform: rotate(-8deg) scale(1);
+  }
+}

@@ -1,0 +1,100 @@
+/*
+  Custom warm-dark Prism theme. Hand-written to the DESIGN.md screen-world
+  tokens — no stock Prism theme imported. Applies inside .screen code panels.
+*/
+
+.screen code[class*="language-"],
+.screen pre[class*="language-"] {
+  color: var(--screen-text);
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  line-height: 1.65;
+  text-align: left;
+  white-space: pre;
+  word-spacing: normal;
+  word-break: normal;
+  tab-size: 2;
+  hyphens: none;
+  background: none;
+}
+
+.screen pre[class*="language-"] {
+  margin: 0;
+  overflow: auto;
+  padding: 0;
+}
+
+/* Token colors */
+.screen .token.comment,
+.screen .token.prolog,
+.screen .token.doctype,
+.screen .token.cdata {
+  color: var(--syn-comment);
+  font-style: italic;
+}
+.screen .token.punctuation {
+  color: var(--syn-punct);
+}
+.screen .token.property,
+.screen .token.constant,
+.screen .token.symbol,
+.screen .token.deleted {
+  color: var(--syn-tag);
+}
+.screen .token.boolean,
+.screen .token.number {
+  color: var(--syn-number);
+}
+.screen .token.selector,
+.screen .token.string,
+.screen .token.char,
+.screen .token.builtin,
+.screen .token.inserted,
+.screen .token.attr-value {
+  color: var(--syn-string);
+}
+.screen .token.operator,
+.screen .token.entity,
+.screen .token.url {
+  color: var(--syn-punct);
+}
+.screen .token.atrule,
+.screen .token.keyword {
+  color: var(--syn-keyword);
+}
+.screen .token.function,
+.screen .token.class-name {
+  color: var(--syn-function);
+}
+.screen .token.tag {
+  color: var(--syn-tag);
+}
+.screen .token.attr-name {
+  color: var(--syn-attr);
+}
+.screen .token.regex,
+.screen .token.important,
+.screen .token.variable {
+  color: var(--syn-number);
+}
+.screen .token.important,
+.screen .token.bold {
+  font-weight: 700;
+}
+.screen .token.italic {
+  font-style: italic;
+}
+
+/* Diff highlighting (used by static `diff` listings) */
+.screen .token.deleted {
+  color: color-mix(in srgb, var(--danger) 60%, var(--screen-text));
+  background: color-mix(in srgb, var(--danger) 16%, transparent);
+  display: inline-block;
+  width: 100%;
+}
+.screen .token.inserted {
+  color: color-mix(in srgb, var(--ok) 60%, var(--screen-text));
+  background: color-mix(in srgb, var(--ok) 16%, transparent);
+  display: inline-block;
+  width: 100%;
+}
